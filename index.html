@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galeria VPL</title>
+
+  <style>
+    :root {
+      --bg: #f5f8fc;
+      --card: #ffffff;
+      --text: #122033;
+      --muted: #6d7b8f;
+      --primary: #00a9e0;
+      --primary-dark: #0077aa;
+      --border: #dfe8f3;
+      --shadow: 0 18px 40px rgba(17, 35, 58, 0.09);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(0, 169, 224, 0.13), transparent 30%),
+        linear-gradient(135deg, #f8fbff 0%, #edf4fb 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 34px 24px 48px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #071b2d 0%, #102f4a 55%, #0b87bd 100%);
+      border-radius: 28px;
+      padding: 34px;
+      color: white;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      right: -120px;
+      top: -130px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: #00a9e0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 24px;
+      box-shadow: 0 12px 25px rgba(0, 169, 224, 0.35);
+    }
+
+    .brand-name {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 46px);
+      letter-spacing: -1.5px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero p {
+      max-width: 720px;
+      margin: 0;
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 16px;
+      line-height: 1.6;
+      position: relative;
+      z-index: 2;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .search-box,
+    .filter,
+    .refresh-btn {
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 15px;
+      color: var(--text);
+      box-shadow: 0 10px 24px rgba(12, 31, 56, 0.05);
+      outline: none;
+    }
+
+    .search-box:focus,
+    .filter:focus {
+      border-color: var(--primary);
+    }
+
+    .refresh-btn {
+      cursor: pointer;
+      font-weight: 700;
+      color: white;
+      border: none;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .refresh-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.04);
+    }
+
+    .status {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0 0 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(223, 232, 243, 0.9);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-height: 310px;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 26px 55px rgba(17, 35, 58, 0.14);
+    }
+
+    .thumb {
+      height: 170px;
+      background:
+        linear-gradient(135deg, rgba(0, 169, 224, 0.13), rgba(7, 27, 45, 0.08)),
+        #eef5fb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .file-icon {
+      width: 82px;
+      height: 82px;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 900;
+      font-size: 22px;
+      background: linear-gradient(135deg, #f05a28, #d84315);
+      box-shadow: 0 14px 30px rgba(216, 67, 21, 0.28);
+    }
+
+    .file-icon.png,
+    .file-icon.jpg,
+    .file-icon.jpeg,
+    .file-icon.webp {
+      background: linear-gradient(135deg, #00a9e0, #006d9a);
+    }
+
+    .file-icon.pdf {
+      background: linear-gradient(135deg, #e53935, #9f1818);
+    }
+
+    .file-icon.xlsx,
+    .file-icon.xls,
+    .file-icon.csv {
+      background: linear-gradient(135deg, #18a058, #08743c);
+    }
+
+    .content {
+      padding: 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .file-name {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.35;
+      margin: 0 0 10px;
+      word-break: break-word;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      background: #edf7fc;
+      color: #0077aa;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .actions {
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      border-radius: 13px;
+      padding: 12px 10px;
+      font-size: 14px;
+      font-weight: 800;
+      transition: transform 0.18s ease, filter 0.18s ease;
+      text-align: center;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+    }
+
+    .btn-open {
+      background: #eef5fb;
+      color: #0d3554;
+    }
+
+    .btn-download {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+    }
+
+    .empty,
+    .loading,
+    .error {
+      background: white;
+      border: 1px dashed var(--border);
+      border-radius: 22px;
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+      box-shadow: var(--shadow);
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 32px;
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        padding: 18px;
+      }
+
+      .hero {
+        padding: 26px 22px;
+      }
+
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="brand">
+        <div class="brand-mark">V</div>
+        <div class="brand-name">VPL</div>
+      </div>
+
+      <h1>Galeria de Arquivos</h1>
+      <p>
+        Acesse materiais, imagens, apresentações e arquivos institucionais em um só lugar.
+        Tudo organizado, visual e disponível para download.
+      </p>
+    </section>
+
+    <section class="toolbar">
+      <input id="searchInput" class="search-box" type="search" placeholder="Buscar arquivo..." />
+
+      <select id="typeFilter" class="filter">
+        <option value="todos">Todos os tipos</option>
+        <option value="imagem">Imagens</option>
+        <option value="ppt">PowerPoint</option>
+        <option value="pdf">PDF</option>
+        <option value="excel">Excel / CSV</option>
+        <option value="outros">Outros</option>
+      </select>
+
+      <button id="refreshBtn" class="refresh-btn" type="button">
+        Atualizar
+      </button>
+    </section>
+
+    <p id="status" class="status">Carregando arquivos...</p>
+
+    <section id="gallery" class="grid">
+      <div class="loading">Buscando arquivos na pasta assets...</div>
+    </section>
+
+    <div class="footer">
+      Desenvolvido para a biblioteca visual VPL
+    </div>
+  </main>
+
+  <script>
+    const ASSETS_FOLDER = "assets";
+
+    /*
+      Fallback para teste local.
+      Quando estiver no GitHub Pages, o sistema tenta ler automaticamente
+      tudo que estiver dentro da pasta assets usando a API do GitHub.
+    */
+    const fallbackFiles = [
+      "Fundo Teams - VPL 2.png",
+      "LEILÃO VIP - Assinatura de E-mail.pptx",
+      "VIP LEILÕES CORREIOS - Assinatura de E-mail.pptx",
+      "VPL - Assinatura de E-mail.pptx",
+      "Wallpaper.jpg"
+    ];
+
+    let allFiles = [];
+
+    const gallery = document.getElementById("gallery");
+    const statusEl = document.getElementById("status");
+    const searchInput = document.getElementById("searchInput");
+    const typeFilter = document.getElementById("typeFilter");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    function getRepoInfoFromGithubPages() {
+      const hostname = window.location.hostname;
+      const pathname = window.location.pathname;
+
+      if (!hostname.endsWith("github.io")) return null;
+
+      const owner = hostname.replace(".github.io", "");
+      const repo = pathname.split("/").filter(Boolean)[0];
+
+      if (!owner || !repo) return null;
+
+      return { owner, repo };
+    }
+
+    async function loadFiles() {
+      gallery.innerHTML = `<div class="loading">Buscando arquivos na pasta assets...</div>`;
+      statusEl.textContent = "Carregando arquivos...";
+
+      const repoInfo = getRepoInfoFromGithubPages();
+
+      try {
+        if (repoInfo) {
+          const apiUrl = `https://api.github.com/repos/${repoInfo.owner}/${repoInfo.repo}/contents/${ASSETS_FOLDER}`;
+
+          const response = await fetch(apiUrl);
+
+          if (!response.ok) {
+            throw new Error("Não foi possível ler a pasta assets pelo GitHub.");
+          }
+
+          const data = await response.json();
+
+          allFiles = data
+            .filter(item => item.type === "file")
+            .map(item => ({
+              name: item.name,
+              url: item.download_url,
+              downloadUrl: item.download_url,
+              size: item.size || 0
+            }));
+        } else {
+          allFiles = fallbackFiles.map(fileName => ({
+            name: fileName,
+            url: `${ASSETS_FOLDER}/${encodeURIComponent(fileName)}`,
+            downloadUrl: `${ASSETS_FOLDER}/${encodeURIComponent(fileName)}`,
+            size: 0
+          }));
+        }
+
+        renderGallery();
+      } catch (error) {
+        allFiles = fallbackFiles.map(fileName => ({
+          name: fileName,
+          url: `${ASSETS_FOLDER}/${encodeURIComponent(fileName)}`,
+          downloadUrl: `${ASSETS_FOLDER}/${encodeURIComponent(fileName)}`,
+          size: 0
+        }));
+
+        renderGallery();
+
+        statusEl.textContent = "Modo local ou fallback ativo. Para leitura automática, publique no GitHub Pages.";
+      }
+    }
+
+    function getExtension(fileName) {
+      return fileName.split(".").pop().toLowerCase();
+    }
+
+    function getFileCategory(fileName) {
+      const ext = getExtension(fileName);
+
+      if (["png", "jpg", "jpeg", "webp", "gif", "svg"].includes(ext)) return "imagem";
+      if (["ppt", "pptx"].includes(ext)) return "ppt";
+      if (["pdf"].includes(ext)) return "pdf";
+      if (["xlsx", "xls", "csv"].includes(ext)) return "excel";
+
+      return "outros";
+    }
+
+    function formatSize(bytes) {
+      if (!bytes) return "Tamanho indisponível";
+
+      const units = ["B", "KB", "MB", "GB"];
+      let size = bytes;
+      let unitIndex = 0;
+
+      while (size >= 1024 && unitIndex < units.length - 1) {
+        size /= 1024;
+        unitIndex++;
+      }
+
+      return `${size.toFixed(size >= 10 ? 0 : 1)} ${units[unitIndex]}`;
+    }
+
+    function getIconLabel(ext) {
+      if (["ppt", "pptx"].includes(ext)) return "PPT";
+      if (["png", "jpg", "jpeg", "webp", "gif", "svg"].includes(ext)) return "IMG";
+      if (ext === "pdf") return "PDF";
+      if (["xlsx", "xls", "csv"].includes(ext)) return "XLS";
+      return ext.toUpperCase();
+    }
+
+    function createThumb(file) {
+      const ext = getExtension(file.name);
+      const category = getFileCategory(file.name);
+
+      if (category === "imagem") {
+        return `
+          <div class="thumb">
+            <img src="${file.url}" alt="${file.name}" loading="lazy" />
+          </div>
+        `;
+      }
+
+      return `
+        <div class="thumb">
+          <div class="file-icon ${ext}">
+            ${getIconLabel(ext)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGallery() {
+      const searchTerm = searchInput.value.trim().toLowerCase();
+      const selectedType = typeFilter.value;
+
+      const filteredFiles = allFiles.filter(file => {
+        const matchesSearch = file.name.toLowerCase().includes(searchTerm);
+        const category = getFileCategory(file.name);
+        const matchesType = selectedType === "todos" || category === selectedType;
+
+        return matchesSearch && matchesType;
+      });
+
+      if (!filteredFiles.length) {
+        gallery.innerHTML = `<div class="empty">Nenhum arquivo encontrado.</div>`;
+        statusEl.textContent = "0 arquivos encontrados.";
+        return;
+      }
+
+      gallery.innerHTML = filteredFiles.map(file => {
+        const ext = getExtension(file.name);
+        const category = getFileCategory(file.name);
+
+        return `
+          <article class="card">
+            ${createThumb(file)}
+
+            <div class="content">
+              <h2 class="file-name">${file.name}</h2>
+
+              <div class="meta">
+                <span class="tag">${ext}</span>
+                <span>${formatSize(file.size)}</span>
+              </div>
+
+              <div class="actions">
+                <a class="btn btn-open" href="${file.url}" target="_blank" rel="noopener">
+                  Visualizar
+                </a>
+
+                <a class="btn btn-download" href="${file.downloadUrl}" download>
+                  Baixar
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      statusEl.textContent = `${filteredFiles.length} arquivo(s) encontrado(s).`;
+    }
+
+    searchInput.addEventListener("input", renderGallery);
+    typeFilter.addEventListener("change", renderGallery);
+    refreshBtn.addEventListener("click", loadFiles);
+
+    loadFiles();
+  </script>
+</body>
+</html>
